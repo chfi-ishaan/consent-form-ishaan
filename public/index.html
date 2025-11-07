@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Forensic & Ethical-Hacking Consent — Slick Intake with OTP</title>
+<style>
+/* Minimal CSS for demo; full styles from previous code should be used */
+body{background:#0f1724;color:#e6eef6;font-family:Inter,sans-serif;padding:20px}
+label{display:block;margin-top:10px}
+input,textarea,select,button{display:block;margin-top:6px;padding:8px;width:100%;border-radius:6px}
+button{cursor:pointer;background:#6ee7b7;border:none;color:#04202a;font-weight:700}
+.small{font-size:12px;color:#94a3b8}
+</style>
+</head>
+<body>
+<h1>Forensic & Ethical-Hacking Intake Form</h1>
+<form id="consentForm">
+<label>Full Name<input name="fullName" required></label>
+<label>Date of Birth<input type="date" name="dob" required></label>
+<label>Gender<select name="gender"><option>Prefer not to say</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+<label>Phone Number<input type="tel" id="phoneInput" name="phone" required></label>
+<button type="button" id="sendOTP">Send OTP</button>
+<div id="otpSection" style="display:none;margin-top:10px;">
+<label>Enter OTP<input type="text" id="otpInput" maxlength="6"></label>
+<button type="button" id="verifyOTP">Verify OTP</button>
+<span id="otpStatus" class="small"></span>
+</div>
+<label>Social Handles<textarea name="socials" placeholder="Instagram: @you, Snapchat: you"></textarea></label>
+<button type="submit" id="submitBtn">Submit Form</button>
+</form>
+<script>
+// Minimal JS for OTP flow (demo purposes)
+const phoneInput = document.getElementById('phoneInput');
+const sendOTPBtn = document.getElementById('sendOTP');
+const otpSection = document.getElementById('otpSection');
+const otpInput = document.getElementById('otpInput');
+const verifyOTPBtn = document.getElementById('verifyOTP');
+const otpStatus = document.getElementById('otpStatus');
+let sessionId=null;
+sendOTPBtn.onclick=async()=>{const phone=phoneInput.value.trim();if(!phone){alert('Enter phone');return}otpStatus.textContent='Sending...';try{const res=await fetch('/send-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})});const data=await res.json();if(data.success){otpStatus.textContent='OTP sent';sessionId=data.sessionId;otpSection.style.display='block';}else{otpStatus.textContent='Failed: '+data.message}}catch(e){otpStatus.textContent='Error';console.error(e)}};
+verifyOTPBtn.onclick=async()=>{const otp=otpInput.value.trim();if(!otp||!sessionId){alert('Enter OTP');return}otpStatus.textContent='Verifying...';try{const res=await fetch('/verify-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId,otp})});const data=await res.json();if(data.success){otpStatus.textContent='Phone verified ✅';}else{otpStatus.textContent='Incorrect ❌'}}catch(e){otpStatus.textContent='Error';console.error(e)}};
+</script>
+</body>
+</html>
